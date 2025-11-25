@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lista de Usuarios</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 40px 20px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.header {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.header .icon {
+    font-size: 3em;
+    margin-bottom: 10px;
+}
+
+h1 {
+    color: #333;
+    font-size: 2em;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #666;
+    font-size: 0.95em;
+}
+
+.table-container {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    overflow-x: auto;
+    animation: slideUp 0.6s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.loading {
+    text-align: center;
+    padding: 40px;
+    color: #667eea;
+    font-size: 1.1em;
+}
+
+.loading::after {
+    content: '...';
+    animation: dots 1.5s infinite;
+}
+
+@keyframes dots {
+    0%, 20% { content: '.'; }
+    40% { content: '..'; }
+    60%, 100% { content: '...'; }
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+th {
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.95em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+tbody tr {
+    border-bottom: 1px solid #e0e0e0;
+    transition: all 0.3s ease;
+}
+
+tbody tr:hover {
+    background-color: #f8f9fa;
+    transform: scale(1.01);
+}
+
+td {
+    padding: 15px;
+    color: #333;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9em;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.editar {
+    background: #4CAF50;
+    color: white;
+}
+
+.editar:hover {
+    background: #45a049;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
+}
+
+.eliminar {
+    background: #E53935;
+    color: white;
+}
+
+.eliminar:hover {
+    background: #d32f2f;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(229, 57, 53, 0.3);
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 12px 24px;
+    background: white;
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 600;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.back-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    color: #764ba2;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #999;
+}
+
+.empty-state .icon {
+    font-size: 4em;
+    margin-bottom: 20px;
+    opacity: 0.5;
+}
+
+.empty-state p {
+    font-size: 1.1em;
+    margin-bottom: 10px;
+}
+
+@media (max-width: 768px) {
+    .table-container {
+        padding: 15px;
+    }
+    
+    table {
+        font-size: 0.9em;
+    }
+    
+    th, td {
+        padding: 10px 8px;
+    }
+    
+    .actions {
+        flex-direction: column;
+    }
+    
+    button {
+        width: 100%;
+    }
+    
+    h1 {
+        font-size: 1.5em;
+    }
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="icon">📋</div>
+        <h1>Lista de Usuarios</h1>
+        <p class="subtitle">Gestiona todos los usuarios registrados</p>
+    </div>
+    
+    <div class="table-container">
+        <div class="loading" id="loading">Cargando usuarios</div>
+        <table id="tablaUsuarios" style="display: none;">
+            <thead>
+                <tr>
+                    <th>Primer Nombre</th>
+                    <th>Apellido</th>
+                    <th>Celular</th>
+                    <th>Correo</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Los datos se llenarán con JavaScript -->
+            </tbody>
+        </table>
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <div class="icon">👤</div>
+            <p><strong>No hay usuarios registrados</strong></p>
+            <p style="color: #999; font-size: 0.9em;">Comienza agregando tu primer usuario</p>
+        </div>
+    </div>
+    
+    <div style="text-align: center;">
+        <a href="index.html" class="back-link">← Volver al inicio</a>
+    </div>
+</div>
+
+<script>
+// Cargar usuarios desde PHP
+function cargarUsuarios() {
+    fetch('lista_usuarios.php')
+        .then(response => response.json())
+        .then(data => {
+            const loading = document.getElementById('loading');
+            const tabla = document.getElementById('tablaUsuarios');
+            const emptyState = document.getElementById('emptyState');
+            const tbody = document.querySelector('#tablaUsuarios tbody');
+            
+            loading.style.display = 'none';
+            
+            if (data.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            tabla.style.display = 'table';
+            tbody.innerHTML = '';
+            
+            data.forEach(usuario => {
+                const fila = document.createElement('tr');
+                fila.innerHTML = `
+                    <td>${usuario.firstname}</td>
+                    <td>${usuario.lastname}</td>
+                    <td>${usuario.mobile_number}</td>
+                    <td>${usuario.email}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="editar" onclick="editarUsuario(${usuario.id})">
+                                ✏️ Editar
+                            </button>
+                            <button class="eliminar" onclick="eliminarUsuario(${usuario.id}, this)">
+                                🗑️ Eliminar
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(fila);
+            });
+        })
+        .catch(error => {
+            console.error('Error al cargar usuarios:', error);
+            document.getElementById('loading').innerHTML = '❌ Error al cargar usuarios';
+        });
+}
+
+// Función para editar usuario
+function editarUsuario(id) {
+    window.location.href = "editar_usuario.php?id=" + id;
+}
+
+// Función para eliminar usuario con AJAX
+function eliminarUsuario(id, btn) {
+    if (confirm("¿Seguro que deseas eliminar este usuario?")) {
+        fetch("eliminar_usuario.php?id=" + id, { method: "GET" })
+            .then(response => response.text())
+            .then(result => {
+                alert(result);
+                const fila = btn.closest('tr');
+                fila.style.opacity = '0';
+                fila.style.transform = 'translateX(-20px)';
+                setTimeout(() => {
+                    fila.remove();
+                    // Verificar si quedan usuarios
+                    const tbody = document.querySelector('#tablaUsuarios tbody');
+                    if (tbody.children.length === 0) {
+                        document.getElementById('tablaUsuarios').style.display = 'none';
+                        document.getElementById('emptyState').style.display = 'block';
+                    }
+                }, 300);
+            })
+            .catch(error => console.error('Error al eliminar:', error));
+    }
+}
+
+// Cargar usuarios al iniciar la página
+cargarUsuarios();
+</script>
+</body>
+</html>

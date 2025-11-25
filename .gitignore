@@ -1,0 +1,11 @@
+# Archivos de configuración con contraseñas
+config.php
+db_config.php
+.env
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
